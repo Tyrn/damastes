@@ -676,7 +676,7 @@ USE_ICON = "\U00002728"
 KNOWN_EXTENSIONS = ["MP3", "OGG", "M4A", "M4B", "OPUS", "WMA", "FLAC", "APE"]
 CLEAN_CONTEXT_PARAMS = {
     "context": False,
-    "verbose": False,
+    "verbose": 0,
     "src": None,
     "dst_dir": None,
     "drop_tracknumber": False,

@@ -22,7 +22,8 @@ def _steady_parameters(func):
     @click.option(
         "-v",
         "--verbose",
-        is_flag=True,
+        count=True,
+        default=0,
         help=click.style("Verbose output", fg="green") + ".",
     )
     @click.option(
@@ -143,11 +144,18 @@ def _steady_parameters(func):
     return parameters
 
 
+# Requires the exact command line call:
+#   damastes --context . .
 def _print_clean_context_params() -> None:
     print("CLEAN_CONTEXT_PARAMS = {")
     count = 0
     for k, v in click.get_current_context().params.items():
-        print(f'    "{k}": {False if isinstance(v, bool) else None},')
+        match k:
+            case "context":
+                v = False
+            case "src" | "dst_dir":
+                v = None
+        print(f'    "{k}": {v!r},')
         count += 1
     print(f"}}  # {count} of them.")
 
