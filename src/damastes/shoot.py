@@ -463,9 +463,16 @@ def _album_copy() -> None:
             audio["album"] = _ARGS.album
         audio.save()
 
-    def copy_and_set(index: int, src: Path, dst: Path) -> None:
-        shutil.copy(src, dst)
-        set_tags(index, src, dst)
+    def file_copy(src_file: Path, dst_file: Path) -> None:
+        chunk_size: int = 16 * 1024 * 1024
+        src_size: int = src_file.stat().st_size
+
+        with open(src_file, "rb") as src, open(dst_file, "wb") as dst:
+            while chunk := src.read(chunk_size):
+                dst.write(chunk)
+
+        if src_size != dst_file.stat().st_size:
+            raise OSError(f"file_copy: corrupt dst {dst}")
 
     def copy_and_set_via_tmp(index: int, src: Path, dst: Path) -> None:
         fd, path = mkstemp(suffix=src.suffix)
@@ -473,10 +480,10 @@ def _album_copy() -> None:
         os.close(fd)
         shutil.copy(src, tmp)
         set_tags(index, src, tmp)
-        shutil.copy(tmp, dst)
+        file_copy(tmp, dst)
         os.remove(tmp)
 
-    def file_copy(entry: _DirWalkEntry) -> tuple[int, int]:
+    def track_copy(entry: _DirWalkEntry) -> tuple[int, int]:
         i, src_step_down, src_file = entry
         dst_step_down = src_step_down if _ARGS.tree_dst else Path("")
 
@@ -522,7 +529,7 @@ def _album_copy() -> None:
 
     for track in _album():
         entry: _DirWalkEntry = track
-        src_bytes, dst_bytes = file_copy(entry)
+        src_bytes, dst_bytes = track_copy(entry)
         src_total += src_bytes
         dst_total += dst_bytes
         files_total += 1
