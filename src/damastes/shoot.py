@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 import warnings
 from collections.abc import Iterator
 from math import log
@@ -463,16 +464,22 @@ def _album_copy() -> None:
             audio["album"] = _ARGS.album
         audio.save()
 
-    def file_copy(src_file: Path, dst_file: Path) -> None:
-        chunk_size: int = 16 * 1024 * 1024
-        src_size: int = src_file.stat().st_size
+    wait_warn = (
+        (lambda: _show("Wait...", flush=True, end="\r"))
+        if _ARGS.verbose > 0
+        else lambda: _show("⏳", flush=True, end="")
+    )
 
-        with open(src_file, "rb") as src, open(dst_file, "wb") as dst:
-            while chunk := src.read(chunk_size):
-                dst.write(chunk)
-
-        if src_size != dst_file.stat().st_size:
-            raise OSError(f"file_copy: corrupt dst {dst}")
+    def file_copy(src_file: Path, dst_file: Path, delay: float = 5.0) -> None:
+        t = threading.Timer(delay, wait_warn)
+        t.start()
+        try:
+            shutil.copy(src_file, dst_file)
+        finally:
+            t.cancel()
+            t.join()
+        if src_file.stat().st_size != dst_file.stat().st_size:
+            raise OSError(f"file_copy: corrupt dst {dst_file}")
 
     def copy_and_set_via_tmp(index: int, src: Path, dst: Path) -> None:
         fd, path = mkstemp(suffix=src.suffix)
