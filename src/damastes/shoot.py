@@ -479,7 +479,7 @@ def _album_copy() -> None:
             t.cancel()
             t.join()
         if src_file.stat().st_size != dst_file.stat().st_size:
-            raise OSError(f"file_copy: corrupt dst {dst_file}")
+            raise OSError(f'file_copy: corrupt dst "{dst_file}"')
 
     def copy_and_set_via_tmp(index: int, src: Path, dst: Path) -> None:
         fd, path = mkstemp(suffix=src.suffix)
