@@ -10,6 +10,7 @@ from src.damastes import (
     __version__,
     human_fine,
     initials,
+    integer_log_base,
     shoot,
     str_key,
     str_strip_numbers,
@@ -101,6 +102,43 @@ class TestPureFunctions:
         assert initials("Джордж Смит паттон ст") == "Д.С.П.ст."
         assert initials("Redington Sr") == "R.Sr."
 
+    def test_integer_log_base(self):
+        # Basic exact powers
+        assert integer_log_base(1024, 1) == 0
+        assert integer_log_base(1024, 1023) == 0
+        assert integer_log_base(1024, 1024) == 1
+        assert integer_log_base(1024, 1024**2) == 2
+        assert integer_log_base(1024, 1024**3) == 3
+        assert integer_log_base(1024, 1024**8) == 8
+
+        # Between powers: floor behavior
+        assert integer_log_base(1024, 1025) == 1
+        assert integer_log_base(1024, 1024**2 - 1) == 1
+        assert integer_log_base(1024, 1024**2 + 1) == 2
+        assert integer_log_base(1024, 1800) == 1
+
+        # Other bases
+        assert integer_log_base(10, 1) == 0
+        assert integer_log_base(10, 9) == 0
+        assert integer_log_base(10, 10) == 1
+        assert integer_log_base(10, 99) == 1
+        assert integer_log_base(10, 100) == 2
+        assert integer_log_base(10, 999) == 2
+        assert integer_log_base(2, 1) == 0
+        assert integer_log_base(2, 2) == 1
+        assert integer_log_base(2, 3) == 1
+        assert integer_log_base(2, 4) == 2
+        assert integer_log_base(2, 8) == 3
+
+        # Consistency with the definition: b**k <= n < b**(k+1)
+        for b in (2, 3, 10, 1024):
+            for k in range(10):
+                n = b**k
+                assert integer_log_base(b, n) == k
+                if k > 0:
+                    assert integer_log_base(b, n - 1) == k - 1
+                    assert integer_log_base(b, n + 1) == k
+
     def test_human_fine(self):
         assert human_fine(0) == "0"
         assert human_fine(1) == "1"
@@ -112,6 +150,7 @@ class TestPureFunctions:
         assert human_fine(1024**2) == "1.0MB"
         assert human_fine(1024**3) == "1.00GB"
         assert human_fine(1024**4) == "1.00TB"
+        assert human_fine(1024**8) == "1.00YB"
 
     def test_str_strip_numbers(self):
         assert str_strip_numbers("ab11cdd2k.144") == [11, 2, 144]

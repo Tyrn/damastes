@@ -13,7 +13,7 @@ import sys
 import threading
 import warnings
 from collections.abc import Iterator
-from math import log
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import mkstemp
 from time import perf_counter
@@ -334,7 +334,34 @@ def human_rough(
     )
 
 
-def human_fine(bytes: int) -> str:
+@dataclass(frozen=True)
+class Unit:
+    suffix: str
+    decimals: int
+    expression: str
+    name: str
+
+
+UNIT_LIST: list[Unit] = [
+    Unit("", 0, "1024^0", "Byte"),
+    Unit("kB", 0, "1024^1", "Kilobyte"),
+    Unit("MB", 1, "1024^2", "Megabyte"),
+    Unit("GB", 2, "1024^3", "Gigabyte"),
+    Unit("TB", 2, "1024^4", "Terabyte"),
+    Unit("PB", 2, "1024^5", "Petabyte"),
+    Unit("EB", 2, "1024^6", "Exabyte"),
+    Unit("ZB", 2, "1024^7", "Zettabyte"),
+    Unit("YB", 2, "1024^8", "Yottabyte"),
+]
+
+
+def integer_log_base(b: int, n: int) -> int:
+    if n < b:
+        return 0
+    return 1 + integer_log_base(b, n // b)
+
+
+def human_fine(n: int) -> str:
     """
     Returns a human readable string representation of bytes, nicely rounded.
 
@@ -345,16 +372,17 @@ def human_fine(bytes: int) -> str:
     >>> human_fine(123456789)
     '117.7MB'
     """
-    unit_list = [("", 0), ("kB", 0), ("MB", 1), ("GB", 2), ("TB", 2), ("PB", 2)]
-
-    if bytes > 1:
-        exponent = min(int(log(bytes, 1024)), len(unit_list) - 1)
-        quotient = float(bytes) / 1024**exponent
-        unit, num_decimals = unit_list[exponent]
-        return f"{{:.{num_decimals}f}}{{}}".format(quotient, unit)
-    if bytes == 0:
+    if n > 1:
+        true_exp = integer_log_base(1024, n)
+        unit_idx = min(true_exp, len(UNIT_LIST) - 1)
+        quotient = n / (1024**unit_idx)
+        unit = UNIT_LIST[unit_idx]
+        return f"{quotient:.{unit.decimals}f}{unit.suffix}"
+    if n == 0:
         return "0"
-    return "1" if bytes == 1 else f"human_fine error; bytes: {bytes}"
+    if n == 1:
+        return "1"
+    return f"human_fine() error; bytes: {n}"
 
 
 def _artist_part(*, prefix="", suffix="") -> str:
