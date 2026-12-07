@@ -576,9 +576,37 @@ def _album_copy() -> None:
     _show(f" {DONE_ICON} Done ({files_total}, {human_fine(dst_total)}", end="")
     if _ARGS.dry_run:
         _show(f"; Volume: {human_fine(src_total)}", end="")
-    _show(f"; {(perf_counter() - _START_TIME):.1f}s).")
+    _show(f"; {format_duration(perf_counter() - _START_TIME)}).")
     if files_total != _FILES_TOTAL:
         _show(f"Fatal error. files_total: {files_total}, _FILES_TOTAL: {_FILES_TOTAL}")
+
+
+def format_duration(seconds: float) -> str:
+    """
+    Format a duration for human display:
+    seconds with one decimal below a minute, minutes with integer
+    seconds at or above a minute.
+
+    >>> format_duration(0.0)
+    '0.0s'
+    >>> format_duration(12.34)
+    '12.3s'
+    >>> format_duration(59.4)
+    '59.4s'
+    >>> format_duration(59.6)
+    '1m 0s'
+    >>> format_duration(60.0)
+    '1m 0s'
+    >>> format_duration(65.4)
+    '1m 5s'
+    >>> format_duration(185.9)
+    '3m 6s'
+    """
+    rounded = round(seconds)
+    if rounded < 60:
+        return f"{seconds:.1f}s"
+    m, s = divmod(rounded, 60)
+    return f"{m}m {s}s"
 
 
 def _show(string: str, *, end="\n", file=sys.stdout, flush=False) -> None:
@@ -846,7 +874,7 @@ def _run() -> int:
             _show(f"; Volume: {human_fine(bytes_total)}", end="")
             if _FILES_TOTAL > 1:
                 _show(f"; Average: {human_fine(bytes_total // _FILES_TOTAL)}", end="")
-            _show(f"; Time: {(perf_counter() - _START_TIME):.1f}s")
+            _show(f"; Time: {format_duration(perf_counter() - _START_TIME)}")
         else:
             _INVALID_TOTAL = 0
             _SUSPICIOUS_TOTAL = 0
