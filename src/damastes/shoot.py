@@ -38,7 +38,7 @@ COLUMN_ICON = "\U00002b52"
 USE_ICON = "\U00002728"
 KNOWN_EXTENSIONS = ("MP3", "OGG", "M4A", "M4B", "OPUS", "WMA", "FLAC", "APE")
 
-CLEAN_CONTEXT_PARAMS = {}
+CLEAN_CONTEXT_PARAMS: dict = {}
 """
 The Mock Turtle, aka all the Click-declared
 options with defaults (to be initialized ASAP).

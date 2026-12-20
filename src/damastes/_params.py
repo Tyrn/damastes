@@ -14,6 +14,7 @@ def collect_clean_context_params(cmd: click.Command) -> dict:
     """
     ctx = click.Context(cmd)
     params = {}
+    value: bool | None
     for p in cmd.params:
         match p.name:
             case "help" | "version":
