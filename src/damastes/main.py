@@ -144,22 +144,12 @@ def _steady_parameters(func):
     return parameters
 
 
-def _collect_clean_context_params() -> dict:
-    params = {}
-    for k, v in click.get_current_context().params.items():
-        match k:
-            case "context":
-                v = False
-            case "src" | "dst_dir":
-                v = None
-        params[k] = v
-    return params
-
-
 # Requires the exact command line call:
 #   damastes --context . .
 def _print_clean_context_params() -> None:
-    params = _collect_clean_context_params()
+    import damastes.shoot as _shoot
+
+    params = _shoot.CLEAN_CONTEXT_PARAMS
     print("CLEAN_CONTEXT_PARAMS = {")
     for k, v in params.items():
         print(f'    "{k}": {v!r},')

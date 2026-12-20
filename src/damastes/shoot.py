@@ -745,38 +745,7 @@ DONE_ICON = "\U0001f7e2"
 COLUMN_ICON = "\U00002b52"
 USE_ICON = "\U00002728"
 KNOWN_EXTENSIONS = ["MP3", "OGG", "M4A", "M4B", "OPUS", "WMA", "FLAC", "APE"]
-CLEAN_CONTEXT_PARAMS = {
-    "context": False,
-    "verbose": 0,
-    "src": None,
-    "dst_dir": None,
-    "drop_tracknumber": False,
-    "strip_decorations": False,
-    "file_title": False,
-    "file_title_num": False,
-    "sort_lex": False,
-    "tree_dst": False,
-    "drop_dst": False,
-    "reverse": False,
-    "overwrite": False,
-    "dry_run": False,
-    "count": False,
-    "prepend_subdir_name": False,
-    "file_type": None,
-    "unified_name": None,
-    "artist": None,
-    "album": None,
-    "album_num": None,
-    "no_console": False,
-}  # 22 of them.
-
-
-def _ensure_clean_context_params() -> dict:
-    if not CLEAN_CONTEXT_PARAMS:
-        from .main import _collect_clean_context_params
-
-        CLEAN_CONTEXT_PARAMS.update(_collect_clean_context_params())
-    return CLEAN_CONTEXT_PARAMS
+CLEAN_CONTEXT_PARAMS = {}
 
 
 class RestrictedDotDict(dict):
@@ -931,6 +900,21 @@ def run(**kwargs) -> int:
         _ARGS[k] = v
 
     return _run()
+
+
+def _populate_clean_context_params() -> None:
+    """
+    Deferred import: shoot is fully defined here, so main's top-level
+    ``from damastes.shoot import ...`` resolves without a cycle.
+    """
+    from damastes.main import main as _main
+
+    from ._params import collect_clean_context_params
+
+    CLEAN_CONTEXT_PARAMS.update(collect_clean_context_params(_main))
+
+
+_populate_clean_context_params()
 
 
 if __name__ == "__main__":
