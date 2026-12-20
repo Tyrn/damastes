@@ -28,6 +28,29 @@ assert sys.version_info >= PY_VERSION, (
     f"Python {PY_VERSION[0]}.{PY_VERSION[1]}.{PY_VERSION[2]} or later required."
 )
 
+NBSP = "\U000000a0"
+NNBSP = "\U0000202f"
+WARNING_ICON = "\U0001f4a7"
+INVALID_ICON = "\U0000274c"
+SUSPICIOUS_ICON = "\U00002754"
+DONE_ICON = "\U0001f7e2"
+COLUMN_ICON = "\U00002b52"
+USE_ICON = "\U00002728"
+KNOWN_EXTENSIONS = ("MP3", "OGG", "M4A", "M4B", "OPUS", "WMA", "FLAC", "APE")
+
+CLEAN_CONTEXT_PARAMS = {}
+"""
+The Mock Turtle, aka all the Click-declared
+options with defaults (to be initialized ASAP).
+Check with `damastes --context . .`
+"""
+
+if __name__ == "__main__":
+    print(
+        f" {WARNING_ICON} Module [{Path(__file__).name}] is not runnable.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 
 RE_INT = re.compile(r"\d+")
 
@@ -736,17 +759,6 @@ RE_BY_SEP = re.compile(rf"[\s{SEP}]+")
 RE_BY_HYPH = re.compile(rf"\s*(?:{HYPH}\s*)+")
 RE_QUOTED_SUBSTRING = re.compile(r"\"(?:\\.|[^\"\\])*\"")
 
-NBSP = "\U000000a0"
-NNBSP = "\U0000202f"
-WARNING_ICON = "\U0001f4a7"
-INVALID_ICON = "\U0000274c"
-SUSPICIOUS_ICON = "\U00002754"
-DONE_ICON = "\U0001f7e2"
-COLUMN_ICON = "\U00002b52"
-USE_ICON = "\U00002728"
-KNOWN_EXTENSIONS = ["MP3", "OGG", "M4A", "M4B", "OPUS", "WMA", "FLAC", "APE"]
-CLEAN_CONTEXT_PARAMS = {}
-
 
 class RestrictedDotDict(dict):
     """
@@ -902,10 +914,9 @@ def run(**kwargs) -> int:
     return _run()
 
 
-def _populate_clean_context_params() -> None:
+def _begin() -> None:
     """
-    Deferred import: shoot is fully defined here, so main's top-level
-    ``from damastes.shoot import ...`` resolves without a cycle.
+    Unconditional module initialization.
     """
     from damastes.main import main as _main
 
@@ -914,12 +925,4 @@ def _populate_clean_context_params() -> None:
     CLEAN_CONTEXT_PARAMS.update(collect_clean_context_params(_main))
 
 
-_populate_clean_context_params()
-
-
-if __name__ == "__main__":
-    print(
-        f" {WARNING_ICON} Module [{Path(__file__).name}] is not runnable.",
-        file=sys.stderr,
-    )
-    sys.exit(1)
+_begin()

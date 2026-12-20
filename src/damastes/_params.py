@@ -1,16 +1,17 @@
 """
-Build a plain-dict snapshot of a Click command's parameters.
+Mock context creator.
 
-Used to populate ``damastes.shoot.CLEAN_CONTEXT_PARAMS`` without a
-running Click context, so the dict is usable when ``shoot`` is imported
-as a library.
+Made a separate module to break circular imports.
 """
 
 import click
 
 
 def collect_clean_context_params(cmd: click.Command) -> dict:
-    """Introspect *cmd* into a kwargs-style dict of default values."""
+    """
+    Returns a set of CLI options and arguments
+    declared via @click decorator as {"name": default_value, ...}.
+    """
     ctx = click.Context(cmd)
     params = {}
     for p in cmd.params:

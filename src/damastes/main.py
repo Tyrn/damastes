@@ -144,9 +144,12 @@ def _steady_parameters(func):
     return parameters
 
 
-# Requires the exact command line call:
-#   damastes --context . .
 def _print_clean_context_params() -> None:
+    """
+    Prints the Mock Turtle, aka all the Click-declared
+    options with defaults.
+    Check with `damastes --context . .`
+    """
     import damastes.shoot as _shoot
 
     params = _shoot.CLEAN_CONTEXT_PARAMS
