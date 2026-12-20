@@ -771,6 +771,14 @@ CLEAN_CONTEXT_PARAMS = {
 }  # 22 of them.
 
 
+def _ensure_clean_context_params() -> dict:
+    if not CLEAN_CONTEXT_PARAMS:
+        from .main import _collect_clean_context_params
+
+        CLEAN_CONTEXT_PARAMS.update(_collect_clean_context_params())
+    return CLEAN_CONTEXT_PARAMS
+
+
 class RestrictedDotDict(dict):
     """
     Enables access to dictionary entries via dot notation.
