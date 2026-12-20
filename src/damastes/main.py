@@ -144,20 +144,26 @@ def _steady_parameters(func):
     return parameters
 
 
-# Requires the exact command line call:
-#   damastes --context . .
-def _print_clean_context_params() -> None:
-    print("CLEAN_CONTEXT_PARAMS = {")
-    count = 0
+def _collect_clean_context_params() -> dict:
+    params = {}
     for k, v in click.get_current_context().params.items():
         match k:
             case "context":
                 v = False
             case "src" | "dst_dir":
                 v = None
+        params[k] = v
+    return params
+
+
+# Requires the exact command line call:
+#   damastes --context . .
+def _print_clean_context_params() -> None:
+    params = _collect_clean_context_params()
+    print("CLEAN_CONTEXT_PARAMS = {")
+    for k, v in params.items():
         print(f'    "{k}": {v!r},')
-        count += 1
-    print(f"}}  # {count} of them.")
+    print(f"}}  # {len(params)} of them.")
 
 
 _MAIN_HELP = f"""
