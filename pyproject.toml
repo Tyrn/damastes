@@ -14,7 +14,7 @@ classifiers = [
 dependencies = [
     "mutagen (>=1.48.1,<2.0.0)",
     "yaspin (>=3.5.1,<4.0.0)",
-    "click (>=8.5.0,<9.0.0)",
+    "click (>=8.5.1,<9.0.0)",
 ]
 
 [project.scripts]
@@ -46,8 +46,8 @@ skip_covered = true
 
 [dependency-groups]
 dev = [
-    "pytest (>=8.4.2,<9.0.0)",
-    "mypy (>=1.20.2,<2.0.0)",
+    "pytest (>=9.2.0,<10.0.0)",
+    "mypy (>=2.5.0,<3.0.0)",
     "pytest-mock (>=3.17.0,<4.0.0)",
     "pytest-cov (>=7.1.0,<8.0.0)",
     "pre-commit (>=4.7.0,<5.0.0)",
