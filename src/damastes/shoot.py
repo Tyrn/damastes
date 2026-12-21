@@ -22,7 +22,7 @@ from typing import Literal
 import mutagen
 from yaspin import yaspin
 
-PY_VERSION = (3, 10, 0)
+PY_VERSION = (3, 12, 0)
 
 assert sys.version_info >= PY_VERSION, (
     f"Python {PY_VERSION[0]}.{PY_VERSION[1]}.{PY_VERSION[2]} or later required."
