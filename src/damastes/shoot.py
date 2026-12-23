@@ -920,9 +920,9 @@ def _begin() -> None:
     """
     from damastes.main import main as _main
 
-    from ._params import collect_clean_context_params
+    from ._params import collect_clean_context_params_recursively
 
-    CLEAN_CONTEXT_PARAMS.update(collect_clean_context_params(_main))
+    CLEAN_CONTEXT_PARAMS.update(collect_clean_context_params_recursively(_main))
 
 
 _begin()
