@@ -32,7 +32,7 @@ def collect_clean_context_params(cmd: click.Command) -> dict:
 def collect_clean_context_params_recursively(
     cmd: click.Command,
     parent_ctx: click.Context | None = None,
-    _seen: set[int] | None = None,
+    _seen: set[tuple[int, int]] | None = None,
 ) -> dict:
     """
     Recursively collects CLI options/arguments declared via @click decorators
@@ -40,9 +40,10 @@ def collect_clean_context_params_recursively(
     """
     if _seen is None:
         _seen = set()
-    if id(cmd) in _seen:
+    key = (id(parent_ctx), id(cmd))
+    if key in _seen:
         return {}
-    _seen.add(id(cmd))
+    _seen.add(key)
 
     # Key point: build a context with parent, not a bare Context(cmd)
     ctx = click.Context(cmd, parent=parent_ctx)
@@ -57,7 +58,7 @@ def collect_clean_context_params_recursively(
             case "src" | "dst_dir":
                 value = None
             case _:
-                value = p.get_default(ctx, call=True)
+                value = p.get_default(ctx, call=True)  # ...or False
         params[p.name] = value
 
     # If it's a Group, recurse into subcommands
